@@ -175,7 +175,7 @@ Expected results:
 ## Building
 
 Requirements:
-- Python 3.8+
+- Python 3.9+
 - Rust 1.90+
 - maturin
 

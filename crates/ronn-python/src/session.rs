@@ -1,7 +1,7 @@
 //! Session class for Python bindings
 
 use crate::error::{PyResult, RonnError};
-use numpy::PyArray1;
+use numpy::{PyArray1, PyArrayMethods, PyUntypedArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use ronn_api::InferenceSession;
@@ -49,7 +49,7 @@ impl PySession {
     /// outputs = session.run({"input": input_array})
     /// result = outputs["output"]
     /// ```
-    fn run(&self, py: Python, inputs: &PyDict) -> PyResult<PyObject> {
+    fn run(&self, py: Python<'_>, inputs: &Bound<'_, PyDict>) -> PyResult<Py<PyDict>> {
         // Convert Python dict to HashMap<String, Tensor>
         let mut input_tensors: HashMap<String, ronn_core::Tensor> = HashMap::new();
 
@@ -57,7 +57,7 @@ impl PySession {
             let name: String = key.extract()?;
 
             // Handle different numpy array types
-            let tensor = if let Ok(array) = value.downcast::<PyArray1<f32>>() {
+            let tensor = if let Ok(array) = value.cast::<PyArray1<f32>>() {
                 let data: Vec<f32> = array.to_vec()?;
                 let shape = vec![array.len()];
                 ronn_core::Tensor::from_data(

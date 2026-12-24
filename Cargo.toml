@@ -10,19 +10,6 @@ members = [
     "crates/ronn-onnx",
     "crates/ronn-api",
     "crates/ronn-python",
-    # NNX inference engine crates
-    "engine/crates/nnx-core",
-    "engine/crates/nnx-quant",
-    "engine/crates/nnx-gguf",
-    "engine/crates/nnx-safetensors",
-    "engine/crates/nnx-onnx",
-    "engine/crates/nnx-ggml",
-    "engine/crates/nnx-kernels",
-    "engine/crates/nnx-transformer",
-    "engine/crates/nnx-quantize-model",
-    "engine/crates/nnx-serving",
-    "engine/crates/nnx-serving-async",
-    "engine/crates/nnx-cubecl",
     # Examples and tests
     "examples/*",
     "tests/integration",
@@ -103,8 +90,8 @@ dlopen2 = "0.7"
 libloading = "0.8"
 
 # Python bindings
-pyo3 = "0.20"
-numpy = "0.20"
+pyo3 = "0.29"
+numpy = "0.29"
 
 [workspace.lints.rust]
 # Allow missing_docs for now - codebase is in active development

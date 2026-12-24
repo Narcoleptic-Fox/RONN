@@ -31,8 +31,8 @@ impl From<pyo3::PyErr> for RonnError {
     }
 }
 
-impl From<numpy::NotContiguousError> for RonnError {
-    fn from(err: numpy::NotContiguousError) -> Self {
+impl From<numpy::AsSliceError> for RonnError {
+    fn from(err: numpy::AsSliceError) -> Self {
         RonnError(err.to_string())
     }
 }
