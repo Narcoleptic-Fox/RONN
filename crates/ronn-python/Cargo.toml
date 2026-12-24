@@ -30,6 +30,9 @@ tokio = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
 
+[build-dependencies]
+pyo3-build-config = "0.29"
+
 [features]
 default = []
 gpu = ["ronn-core/gpu"]
