@@ -23,6 +23,12 @@ fn create_test_tensor(shape: Vec<usize>, data: Vec<f32>) -> Result<Tensor, anyho
     Tensor::from_data(data, shape, DataType::F32, TensorLayout::RowMajor)
 }
 
+/// Largest rounding error that adding `values` in any order can produce.
+fn sum_rounding_bound(values: &[f32]) -> f32 {
+    let magnitude: f32 = values.iter().map(|v| v.abs()).sum();
+    values.len() as f32 * f32::EPSILON * magnitude
+}
+
 proptest! {
     #[test]
     fn test_addition_commutative(
@@ -180,7 +186,10 @@ proptest! {
         let tensor_sum = tensor.sum_all().unwrap().to_vec().unwrap()[0];
         let manual_sum: f32 = data.iter().sum();
 
-        prop_assert!((tensor_sum - manual_sum).abs() < 1e-4, "Sum mismatch: {} vs {}", tensor_sum, manual_sum);
+        // The two sums may add in a different order, so the rounding error grows with the values
+        // and the count. A fixed tolerance failed on ARM, where the order differs.
+        let tolerance = sum_rounding_bound(&data).max(1e-4);
+        prop_assert!((tensor_sum - manual_sum).abs() <= tolerance, "Sum mismatch: {} vs {}", tensor_sum, manual_sum);
     }
 
     #[test]
@@ -194,7 +203,8 @@ proptest! {
         let tensor_mean = tensor.mean_all().unwrap().to_vec().unwrap()[0];
         let manual_mean: f32 = data.iter().sum::<f32>() / (size as f32);
 
-        prop_assert!((tensor_mean - manual_mean).abs() < 1e-4, "Mean mismatch: {} vs {}", tensor_mean, manual_mean);
+        let tolerance = (sum_rounding_bound(&data) / size as f32).max(1e-4);
+        prop_assert!((tensor_mean - manual_mean).abs() <= tolerance, "Mean mismatch: {} vs {}", tensor_mean, manual_mean);
     }
 
     #[test]

@@ -45,7 +45,7 @@ pub use tensor::PyTensor;
 
 /// RONN Python module
 #[pymodule]
-fn ronn(_py: Python, m: &PyModule) -> PyResult<()> {
+fn ronn(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyModel>()?;
     m.add_class::<PySession>()?;
     m.add_class::<PyTensor>()?;
@@ -60,7 +60,7 @@ fn ronn(_py: Python, m: &PyModule) -> PyResult<()> {
 }
 
 /// Optimization level for graph optimizations
-#[pyclass(name = "OptimizationLevel")]
+#[pyclass(name = "OptimizationLevel", from_py_object)]
 #[derive(Clone)]
 pub struct PyOptimizationLevel {
     inner: ronn_core::OptimizationLevel,
@@ -108,7 +108,7 @@ impl Default for PyOptimizationLevel {
 }
 
 /// Execution provider type
-#[pyclass(name = "ProviderType")]
+#[pyclass(name = "ProviderType", from_py_object)]
 #[derive(Clone)]
 pub struct PyProviderType {
     inner: ronn_core::ProviderId,
@@ -156,7 +156,7 @@ impl Default for PyProviderType {
 }
 
 /// Batch processing configuration
-#[pyclass(name = "BatchConfig")]
+#[pyclass(name = "BatchConfig", from_py_object)]
 #[derive(Clone)]
 pub struct PyBatchConfig {
     #[pyo3(get, set)]

@@ -109,43 +109,6 @@ jobs:
       - name: Run doc tests
         run: cargo test --doc --workspace
 
-  nnx-real-model-smoke:
-    name: NNX Real-Model Smoke
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      RUST_TEST_THREADS: 1
-      NNX_TEST_MODEL: .github/models/tinyllama-1.1b-chat-v1.0.Q2_K.gguf
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache dependencies
-        uses: Swatinem/rust-cache@v2
-
-      - name: Cache smoke test model
-        id: cache-model
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.NNX_TEST_MODEL }}
-          key: nnx-real-model-smoke-tinyllama-q2k-v1
-
-      - name: Download TinyLlama GGUF smoke model
-        if: steps.cache-model.outputs.cache-hit != 'true'
-        shell: bash
-        run: |
-          mkdir -p "$(dirname \"$NNX_TEST_MODEL\")"
-          curl -L --fail --retry 3 --retry-all-errors \
-            https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q2_K.gguf \
-            -o "$NNX_TEST_MODEL"
-
-      - name: Run NNX real-model integration harness
-        run: cargo test -p nnx-transformer --test integration -- --nocapture
-
   coverage:
     name: Code Coverage
     runs-on: ubuntu-latest

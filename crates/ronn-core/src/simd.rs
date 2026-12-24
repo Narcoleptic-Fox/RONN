@@ -3,6 +3,7 @@
 //! Provides vectorized operations for 2-8x performance improvements on supported CPUs.
 //! Automatically detects CPU features and falls back to scalar implementations when needed.
 
+#[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
 /// CPU feature detection for SIMD support

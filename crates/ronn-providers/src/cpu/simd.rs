@@ -3,6 +3,7 @@
 //! This module detects available CPU features and provides SIMD-optimized
 //! implementations for common tensor operations.
 
+#[cfg(target_arch = "x86_64")]
 use std::arch::is_x86_feature_detected;
 
 /// CPU SIMD capabilities detected at runtime.

@@ -3,6 +3,7 @@
 use crate::error::{PyResult, RonnError};
 use crate::session::PySession;
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
 use ronn_api::Model;
 
 /// ONNX model
@@ -141,8 +142,8 @@ impl PyModel {
     /// # Returns
     ///
     /// Dictionary with model information
-    fn metadata(&self, py: Python) -> PyObject {
-        let dict = pyo3::types::PyDict::new(py);
+    fn metadata(&self, py: Python<'_>) -> Py<PyDict> {
+        let dict = PyDict::new(py);
         dict.set_item("inputs", self.input_names()).unwrap();
         dict.set_item("outputs", self.output_names()).unwrap();
         dict.into()
